@@ -1,6 +1,7 @@
 # Gradle
 /build/
 /.gradle/
+/.kotlin/
 
 # NeoForge / ModDevGradle
 /run/
