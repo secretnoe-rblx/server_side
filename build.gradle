@@ -3,6 +3,7 @@ plugins {
     id 'maven-publish'
     id 'idea'
     id 'org.jetbrains.kotlin.jvm' version '2.4.0'   // должен совпадать с kotlin-stdlib, который приносит KFF
+    id 'com.gradleup.shadow' version '8.3.6'
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
@@ -10,6 +11,7 @@ version = mod_version
 group = mod_group_id
 
 repositories {
+    mavenCentral()   // JDA
     maven {
         url = 'https://maven.minecraftforge.net/'
     }
@@ -17,6 +19,13 @@ repositories {
     maven {
         url = 'https://thedarkcolour.github.io/KotlinForForge/'
     }
+}
+
+// Библиотеки, которые надо физически вшить в мод-jar: NeoForge не подтягивает
+// обычные implementation-зависимости в рантайм, поэтому JDA иначе не находится.
+configurations {
+    shade
+    implementation.extendsFrom shade
 }
 
 base {
@@ -104,10 +113,30 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
 dependencies {
-    implementation("org.mangorage:JDA-Library:5.3.0-1.0.37")
     // Загрузчик Kotlin-модов + stdlib. В jar не вшиваем: KFF ставится отдельным модом.
     implementation("thedarkcolour:kotlinforforge-neoforge:5.12.0")
+
+    shade("net.dv8tion:JDA:6.5.0") {
+        exclude module: 'opus-java'             // голосовой кодек не нужен
+        exclude group: 'org.slf4j'              // slf4j уже есть в Minecraft
+        exclude group: 'org.jetbrains.kotlin'   // stdlib приходит от KotlinForForge
+    }
 }
+
+tasks.named('shadowJar') {
+    configurations = [project.configurations.shade]   // вшиваем ТОЛЬКО shade, не Minecraft
+    archiveClassifier = ''                            // shadowJar и есть итоговый мод-jar
+    mergeServiceFiles()
+
+    // Переименовываем пакеты библиотек, чтобы не столкнуться с теми же либами из других модов
+    ['net.dv8tion', 'okhttp3', 'okio', 'com.neovisionaries', 'com.fasterxml.jackson',
+     'gnu.trove', 'com.iwebpp', 'org.apache.commons.collections4'].each { pkg ->
+        relocate pkg, "oe.serverside.libs.$pkg"
+    }
+}
+
+tasks.named('jar') { archiveClassifier = 'slim' }
+tasks.named('build') { dependsOn tasks.named('shadowJar') }
 
 // This block of code expands all declared replace properties in the specified resource targets.
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.

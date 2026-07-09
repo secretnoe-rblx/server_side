@@ -33,6 +33,8 @@
 
 > Без KotlinForForge мод не загрузится: он отдаёт Kotlin-рантайм и загрузчик Kotlin-модов.
 
+> [JDA](https://github.com/discord-jda/JDA) вшита внутрь мод-jar — ставить её отдельно не нужно.
+
 ### 2. Создать Discord-бота
 
 1. [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**.
@@ -92,7 +94,9 @@ export JAVA_HOME=/path/to/jdk-21
 ./gradlew build
 ```
 
-Готовый jar: `build/libs/serverside-1.0-SNAPSHOT.jar`
+Готовый jar: `build/libs/serverside-1.0-SNAPSHOT.jar` — это и есть тот, что кладут в `mods/`.
+
+Рядом появится `-slim.jar` (без вшитых библиотек) — он не нужен, распространять его нельзя.
 
 Запуск тестового сервера из исходников:
 
@@ -106,6 +110,14 @@ export JAVA_HOME=/path/to/jdk-21
 
 Версия Kotlin-плагина в `build.gradle` должна **совпадать с версией `kotlin-stdlib`, которую приносит
 KotlinForForge**. Иначе сборка падает с `incompatible metadata version`. Обновляете KFF — проверьте Kotlin.
+
+### Про JDA
+
+NeoForge не подгружает обычные `implementation`-зависимости в рантайм — мод их просто не найдёт.
+Поэтому JDA и её транзитивные библиотеки **вшиваются в jar** плагином Shadow (конфигурация `shade`)
+и переименовываются в `oe.serverside.libs.*`, чтобы не столкнуться с теми же библиотеками из других модов.
+
+Minecraft, `kotlin-stdlib` и `slf4j` намеренно **не** вшиваются: их даёт сама игра и KotlinForForge.
 
 ---
 
