@@ -2,6 +2,7 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'idea'
+    id 'org.jetbrains.kotlin.jvm' version '2.4.0'   // должен совпадать с kotlin-stdlib, который приносит KFF
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
@@ -12,6 +13,10 @@ repositories {
     maven {
         url = 'https://maven.minecraftforge.net/'
     }
+    // KotlinForForge: общий kotlin-stdlib + language-provider для @Mod object
+    maven {
+        url = 'https://thedarkcolour.github.io/KotlinForForge/'
+    }
 }
 
 base {
@@ -19,6 +24,7 @@ base {
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+kotlin.jvmToolchain(21)   // Kotlin-таргет должен совпадать с Java-таргетом
 
 neoForge {
     // Specify the version of NeoForge to use.
@@ -99,6 +105,8 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
     implementation("org.mangorage:JDA-Library:5.3.0-1.0.37")
+    // Загрузчик Kotlin-модов + stdlib. В jar не вшиваем: KFF ставится отдельным модом.
+    implementation("thedarkcolour:kotlinforforge-neoforge:5.12.0")
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
