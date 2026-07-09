@@ -1,0 +1,5 @@
+{
+  "itemGroup.serverside": "Example Mod Tab",
+  "block.serverside.example_block": "Example Block",
+  "item.serverside.example_item": "Example Item"
+}
